@@ -59,11 +59,8 @@ set "LLVM_MODERN_CMAKE_ARGS=-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL"
 
 :: On a free-threaded build ("t" ABI) tell FindPython to require that ABI, matching
 :: build.sh. Fields are [pydebug;pymalloc;unicode;freethreading].
-:: Outer quotes inside the backticks keep cmd.exe /C from stripping the quotes around
-:: %PYTHON% and the -c expression.
-set "FT="
-for /f "usebackq delims=" %%A in (`""%PYTHON%" -c "import sysconfig;print('t' if 't' in (sysconfig.get_config_var('ABIFLAGS') or '') else '')""`) do set "FT=%%A"
-if "%FT%"=="t" (
+"%PYTHON%" -c "import sysconfig, sys; sys.exit(0 if 't' in (sysconfig.get_config_var('ABIFLAGS') or '') else 1)"
+if not errorlevel 1 (
   set "LLVM_MODERN_CMAKE_ARGS=%LLVM_MODERN_CMAKE_ARGS% -DPython_FIND_ABI=OFF;OFF;OFF;ON -DPython3_FIND_ABI=OFF;OFF;OFF;ON"
   set "Python_FIND_ABI=OFF;OFF;OFF;ON"
 )
